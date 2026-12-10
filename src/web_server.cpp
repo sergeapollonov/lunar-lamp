@@ -316,7 +316,9 @@ void LampWebServer::handleJsonCommand(uint8_t clientNum, const String& jsonStr) 
         broadcastState();
         _settings.scheduleSave();
     } else if (strcmp(cmd, "setMode") == 0) {
-        _leds.setMode((LampMode)(doc["mode"] | 0));
+        int m = doc["mode"] | 0;
+        if (m < 0 || m > (int)LAMP_MODE_HORIZON) m = 0;
+        _leds.setMode((LampMode)m);
         broadcastState();
         _settings.scheduleSave();
     } else if (strcmp(cmd, "setManualPhase") == 0) {
@@ -324,7 +326,7 @@ void LampWebServer::handleJsonCommand(uint8_t clientNum, const String& jsonStr) 
         broadcastState();
         _settings.scheduleSave();
     } else if (strcmp(cmd, "setLedCount") == 0) {
-        _leds.setLedCount(doc["count"] | 252);
+        _leds.setLedCount(doc["count"] | 248);
         broadcastState();
         _settings.scheduleSave();
     } else if (strcmp(cmd, "setOffsetAngle") == 0) {

@@ -26,7 +26,7 @@ void SettingsManager::begin(LedEngine& leds, AstronomyEngine& astro) {
     uint16_t kelvin = _prefs.getUShort("kelvin", 4000);
     uint8_t mode = _prefs.getUChar("mode", 0);
     double manAngle = _prefs.getDouble("man_ang", 180.0);
-    uint16_t ledCount = _prefs.getUShort("led_cnt", 252);
+    uint16_t ledCount = _prefs.getUShort("led_cnt", 248);
     int16_t offset = _prefs.getShort("offset", 0);
     bool autoSunset = _prefs.getBool("auto_sun", true);
     bool autoOff = _prefs.getBool("auto_off", true);
@@ -109,7 +109,7 @@ void SettingsManager::resetToDefaults(LedEngine& leds, AstronomyEngine& astro) {
     leds.setKelvin(4000);
     leds.setMode(LAMP_MODE_LIVE_ASTRONOMY);
     leds.setManualPhase(180.0);
-    leds.setLedCount(252);
+    leds.setLedCount(248);
     leds.setZeroAngleOffset(0);
     leds.setAutoSunset(true);
     leds.setAutoOff(true);

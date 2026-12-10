@@ -11,7 +11,7 @@ LedEngine::LedEngine() {
     _state.kelvin = 4000; // Нейтральный лунный свет
     _state.mode = LAMP_MODE_LIVE_ASTRONOMY;
     _state.manualPhaseAngle = 180.0;
-    _state.ledCount = 252;
+    _state.ledCount = 248;
     _state.zeroAngleOffset = 0; // 0° = 12 часов (старт и конец ленты в верхней точке)
     _state.autoSunset = true;
     _state.autoOff = true;
@@ -27,6 +27,7 @@ void LedEngine::begin(uint16_t ledCount) {
     
     // ВАЖНО: Аппаратный лимитер питания для защиты 5V 3A блока
     FastLED.setMaxPowerInVoltsAndMilliamps(5, 2500);
+    FastLED.setDither(DISABLE_DITHER); // Устраняет мерцание на ультранизких уровнях свечения
     FastLED.setBrightness(_state.brightness);
     FastLED.clear(true);
 }
@@ -169,19 +170,27 @@ void LedEngine::renderAstronomyPhase(double phaseAngleDeg, double illumination, 
         if (distFromCenter <= (halfArcWidth - featherZone)) {
             pixelFactor = 1.0f;
         } else if (distFromCenter >= (halfArcWidth + featherZone)) {
-            pixelFactor = 0.015f; // Пепельный свет темной стороны Луны (earthshine)
+            pixelFactor = 0.0f; // Полное гашение тёмной стороны Луны (чистый контраст без красноты)
         } else {
-            // Мягкий синусоидальный переход на терминаторе
+            // Мягкий синусоидальный переход на терминаторе с отсечкой красного «хвоста» на сверхмалых токах
             float t = (distFromCenter - (halfArcWidth - featherZone)) / (2.0f * featherZone);
-            pixelFactor = 0.015f + (0.985f * (0.5f * (1.0f + cos(t * M_PI))));
+            pixelFactor = 0.5f * (1.0f + cos(t * M_PI));
+            if (pixelFactor < 0.035f) {
+                pixelFactor = 0.0f;
+            }
         }
 
         pixelFactor *= dayMultiplier;
-        _leds[i] = CRGB(
-            (uint8_t)(baseColor.r * pixelFactor),
-            (uint8_t)(baseColor.g * pixelFactor),
-            (uint8_t)(baseColor.b * pixelFactor)
-        );
+        uint8_t outR = (uint8_t)(baseColor.r * pixelFactor);
+        uint8_t outG = (uint8_t)(baseColor.g * pixelFactor);
+        uint8_t outB = (uint8_t)(baseColor.b * pixelFactor);
+
+        // Защита от остаточного тусклого красного свечения (когда G и B уже обнулились, а R = 1..3)
+        if (outR <= 4 && outG == 0 && outB == 0) {
+            _leds[i] = CRGB::Black;
+        } else {
+            _leds[i] = CRGB(outR, outG, outB);
+        }
     }
 }
 
@@ -272,6 +281,128 @@ void LedEngine::renderSolid(CRGB color) {
     }
 }
 
+void LedEngine::renderOrbit(CRGB baseColor) {
+    uint32_t ms = millis();
+    float count = (float)_state.ledCount;
+    // Плавный орбитальный оборот за ~12.5 секунд
+    float head = fmod(ms * 0.00008f, 1.0f) * count;
+    float noseLen = count * 0.025f; // ~6 диодов мягкого переднего фронта
+    float tailLen = count * 0.28f;  // ~70 диодов шелковистого затухающего хвоста
+
+    for (int i = 0; i < _state.ledCount; i++) {
+        float behind = head - (float)i;
+        if (behind < 0.0f) behind += count;
+        float ahead = (float)i - head;
+        if (ahead < 0.0f) ahead += count;
+
+        float factor = 0.0f;
+        if (ahead < noseLen) {
+            factor = pow(cos((ahead / noseLen) * M_PI * 0.5f), 1.5f);
+        } else if (behind < tailLen) {
+            float t = 1.0f - (behind / tailLen);
+            factor = pow(t, 2.4f);
+        }
+
+        // Полное гашение сверхтусклого хвоста без красного остатка
+        if (factor < 0.03f) {
+            _leds[i] = CRGB::Black;
+        } else {
+            _leds[i] = CRGB(
+                (uint8_t)(baseColor.r * factor),
+                (uint8_t)(baseColor.g * factor),
+                (uint8_t)(baseColor.b * factor)
+            );
+        }
+    }
+}
+
+void LedEngine::renderNebula() {
+    uint32_t ms = millis();
+    for (int i = 0; i < _state.ledCount; i++) {
+        double angle = (i * 2.0 * M_PI) / _state.ledCount;
+        double w1 = sin(angle + ms * 0.00025);
+        double w2 = sin(angle * 2.0 - ms * 0.00040 + 0.7);
+        double w3 = cos(angle * 3.0 + ms * 0.00018);
+        double norm = ((w1 + 0.65 * w2 + 0.35 * w3) / 2.0 + 1.0) * 0.5; // 0.0 .. 1.0
+
+        // Космическая туманность: индиго -> ультрамарин -> пурпурный неон -> бирюза
+        uint8_t r, g, b;
+        if (norm < 0.30) {
+            double f = norm / 0.30;
+            r = (uint8_t)(12 + 28 * f);
+            g = (uint8_t)(8 + 20 * f);
+            b = (uint8_t)(55 + 115 * f);
+        } else if (norm < 0.62) {
+            double f = (norm - 0.30) / 0.32;
+            r = (uint8_t)(40 + 145 * f);
+            g = (uint8_t)(28 - 8 * f);
+            b = (uint8_t)(170 + 60 * f);
+        } else if (norm < 0.85) {
+            double f = (norm - 0.62) / 0.23;
+            r = (uint8_t)(185 - 125 * f);
+            g = (uint8_t)(20 + 135 * f);
+            b = (uint8_t)(230 - 30 * f);
+        } else {
+            double f = (norm - 0.85) / 0.15;
+            r = (uint8_t)(60 - 48 * f);
+            g = (uint8_t)(155 - 147 * f);
+            b = (uint8_t)(200 - 145 * f);
+        }
+
+        _leds[i] = CRGB(r, g, b);
+    }
+}
+
+void LedEngine::renderHearth() {
+    uint32_t ms = millis();
+    for (int i = 0; i < _state.ledCount; i++) {
+        double angle = (i * 2.0 * M_PI) / _state.ledCount;
+        double w1 = sin(angle * 2.0 + ms * 0.00050);
+        double w2 = sin(angle * 3.0 - ms * 0.00080 + 2.1);
+        double breathe = (sin(ms * 0.00110 + angle) + 1.0) * 0.5;
+        double norm = ((w1 + 0.6 * w2) / 1.6 + 1.0) * 0.5;
+        double dim = 0.55 + 0.45 * (0.6 * norm + 0.4 * breathe);
+
+        // Тёплый уютный очаг / свеча (1750K .. 2350K янтарь и мёд)
+        uint8_t r = (uint8_t)(255.0 * dim);
+        uint8_t g = (uint8_t)((75.0 + 90.0 * norm) * dim);
+        uint8_t b = (uint8_t)((4.0 + 28.0 * norm * norm) * dim);
+
+        _leds[i] = CRGB(r, g, b);
+    }
+}
+
+void LedEngine::renderHorizon() {
+    uint32_t ms = millis();
+    double drift = sin(ms * 0.00040) * 0.08;
+
+    for (int i = 0; i < _state.ledCount; i++) {
+        // Учёт калибровки 12 часов: 0° = верх (закатное золото), 180° = низ (сумеречный индиго)
+        double deg = getLedAngleDeg(i);
+        double v = cos(deg * M_PI / 180.0); // +1.0 на 12:00, -1.0 на 6:00
+        double h = (v + 1.0) * 0.5 + drift;
+        if (h < 0.0) h = 0.0;
+        if (h > 1.0) h = 1.0;
+
+        uint8_t r, g, b;
+        if (h < 0.45) {
+            double f = h / 0.45;
+            // Глубокий сумеречный индиго -> коралловый закат
+            r = (uint8_t)(48 + 177 * f);
+            g = (uint8_t)(18 + 50 * f);
+            b = (uint8_t)(105 - 10 * f);
+        } else {
+            double f = (h - 0.45) / 0.55;
+            // Коралловый закат -> тёплое закатное золото зенита
+            r = (uint8_t)(225 + 30 * f);
+            g = (uint8_t)(68 + 100 * f);
+            b = (uint8_t)(95 - 35 * f);
+        }
+
+        _leds[i] = CRGB(r, g, b);
+    }
+}
+
 void LedEngine::update(const MoonTelemetry& moon, const SunTelemetry& sun) {
     if (!_state.power) {
         FastLED.clear(true);
@@ -307,6 +438,22 @@ void LedEngine::update(const MoonTelemetry& moon, const SunTelemetry& sun) {
 
         case LAMP_MODE_SOLID:
             renderSolid(baseColor);
+            break;
+
+        case LAMP_MODE_ORBIT:
+            renderOrbit(baseColor);
+            break;
+
+        case LAMP_MODE_NEBULA:
+            renderNebula();
+            break;
+
+        case LAMP_MODE_HEARTH:
+            renderHearth();
+            break;
+
+        case LAMP_MODE_HORIZON:
+            renderHorizon();
             break;
     }
 

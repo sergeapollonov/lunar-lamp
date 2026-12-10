@@ -12,7 +12,7 @@ Based on the 3D-printable model: [Large Illuminated Lunar Wall Lamp V2 on MakerW
 * 🌅 **Solar Twilight & Auto-Dimming:** Automatically computes sunrise and sunset for your location, smoothly illuminating as dusk sets in and turning off at dawn.
 * 💡 **Continuous FCOB Neon Illumination:** Eliminates LED hotspots with seamless Chip-on-Board addressable RGB lighting.
 * 📱 **Crafted Web Interface (No AI Slop):** Self-contained, responsive, obsidian dark-themed web control panel running directly on the ESP32 via WebSockets with zero external dependencies.
-* 💾 **Persistent Flash Storage (NVS):** Automatically remembers your brightness, color temperature, 252-LED calibration, and night sleep schedule across power cuts with safe write debouncing.
+* 💾 **Persistent Flash Storage (NVS):** Automatically remembers your brightness, color temperature, 248-LED calibration, and night sleep schedule across power cuts with safe write debouncing.
 * 🔄 **Over-The-Air (OTA) Wireless Updates:** Upload compiled firmware binaries directly from any browser via `/update` without physical cables.
 * 🛡️ **Hardware Power Safety:** Built-in dynamic power budgeting capping power draw to 2500 mA on a 5V 3A power supply.
 
