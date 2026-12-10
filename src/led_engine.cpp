@@ -13,6 +13,7 @@ LedEngine::LedEngine() {
     _state.manualPhaseAngle = 180.0;
     _state.ledCount = 248;
     _state.zeroAngleOffset = 0; // 0° = 12 часов (старт и конец ленты в верхней точке)
+    _state.reverseDirection = false;
     _state.autoSunset = true;
     _state.autoOff = true;
     _state.autoOffHour = 1;     // По умолчанию отключение в 01:00
@@ -71,6 +72,10 @@ void LedEngine::setZeroAngleOffset(int16_t offsetDeg) {
     _state.zeroAngleOffset = offsetDeg;
 }
 
+void LedEngine::setReverseDirection(bool reversed) {
+    _state.reverseDirection = reversed;
+}
+
 void LedEngine::setAutoSunset(bool enabled) {
     _state.autoSunset = enabled;
 }
@@ -87,7 +92,11 @@ void LedEngine::setAutoOffTime(uint8_t hour, uint8_t minute) {
 }
 
 double LedEngine::getLedAngleDeg(int index) {
-    double angle = (index * 360.0) / _state.ledCount + _state.zeroAngleOffset;
+    double baseAngle = (index * 360.0) / _state.ledCount;
+    if (_state.reverseDirection) {
+        baseAngle = 360.0 - baseAngle;
+    }
+    double angle = baseAngle + _state.zeroAngleOffset;
     angle = fmod(angle, 360.0);
     if (angle < 0.0) angle += 360.0;
     return angle;
@@ -216,8 +225,9 @@ void LedEngine::renderEclipse() {
     float breathe = (sin(ms / 2500.0f) + 1.0f) * 0.5f;
 
     for (int i = 0; i < _state.ledCount; i++) {
-        // Расстояние до центра тени Земли по окружности
-        float dist = fabs((float)i - shadowPos);
+        // Расстояние до центра тени Земли по окружности с учётом направления ленты
+        float pos = _state.reverseDirection ? ((float)(_state.ledCount - 1 - i)) : (float)i;
+        float dist = fabs(pos - shadowPos);
         if (dist > _state.ledCount / 2.0f) dist = _state.ledCount - dist;
         float normDist = dist / (_state.ledCount / 2.0f); // 0.0 (в тени) .. 1.0 (на краю)
 
@@ -290,9 +300,10 @@ void LedEngine::renderOrbit(CRGB baseColor) {
     float tailLen = count * 0.28f;  // ~70 диодов шелковистого затухающего хвоста
 
     for (int i = 0; i < _state.ledCount; i++) {
-        float behind = head - (float)i;
+        float pos = _state.reverseDirection ? (count - 1.0f - (float)i) : (float)i;
+        float behind = head - pos;
         if (behind < 0.0f) behind += count;
-        float ahead = (float)i - head;
+        float ahead = pos - head;
         if (ahead < 0.0f) ahead += count;
 
         float factor = 0.0f;
@@ -388,15 +399,15 @@ void LedEngine::renderHorizon() {
         if (h < 0.45) {
             double f = h / 0.45;
             // Глубокий сумеречный индиго -> коралловый закат
-            r = (uint8_t)(48 + 177 * f);
-            g = (uint8_t)(18 + 50 * f);
-            b = (uint8_t)(105 - 10 * f);
+            r = (uint8_t)(55 + 185 * f);
+            g = (uint8_t)(12 + 38 * f);
+            b = (uint8_t)(135 - 75 * f);
         } else {
             double f = (h - 0.45) / 0.55;
-            // Коралловый закат -> тёплое закатное золото зенита
-            r = (uint8_t)(225 + 30 * f);
-            g = (uint8_t)(68 + 100 * f);
-            b = (uint8_t)(95 - 35 * f);
+            // Коралловый закат -> насыщенное янтарное золото зенита (минимум синего)
+            r = (uint8_t)(240 + 15 * f);
+            g = (uint8_t)(50 + 90 * f);
+            b = (uint8_t)(60 - 50 * f);
         }
 
         _leds[i] = CRGB(r, g, b);

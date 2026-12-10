@@ -110,7 +110,7 @@ void setup() {
     Serial.println("\n");
     Serial.println("==========================================================");
     Serial.println("       🌕 LUNAR LAMP — SMART WALL ILLUMINATION 🌕         ");
-    Serial.println("         Stage 6: Cinema Modes & Calibration (v1.6.0)     ");
+    Serial.println("         Stage 6: Cinema Modes & Calibration (v1.6.1)     ");
     Serial.println("==========================================================");
 
     // Загрузка настроек из энергонезависимой памяти (NVS)

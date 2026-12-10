@@ -28,6 +28,7 @@ void SettingsManager::begin(LedEngine& leds, AstronomyEngine& astro) {
     double manAngle = _prefs.getDouble("man_ang", 180.0);
     uint16_t ledCount = _prefs.getUShort("led_cnt", 248);
     int16_t offset = _prefs.getShort("offset", 0);
+    bool revDir = _prefs.getBool("rev_dir", false);
     bool autoSunset = _prefs.getBool("auto_sun", true);
     bool autoOff = _prefs.getBool("auto_off", true);
     uint8_t offH = _prefs.getUChar("off_h", 1);
@@ -44,6 +45,7 @@ void SettingsManager::begin(LedEngine& leds, AstronomyEngine& astro) {
     leds.setManualPhase(manAngle);
     leds.setLedCount(ledCount);
     leds.setZeroAngleOffset(offset);
+    leds.setReverseDirection(revDir);
     leds.setAutoSunset(autoSunset);
     leds.setAutoOff(autoOff);
     leds.setAutoOffTime(offH, offM);
@@ -84,6 +86,7 @@ void SettingsManager::writeToFlash(const LampState& state, double lat, double lo
     _prefs.putDouble("man_ang", state.manualPhaseAngle);
     _prefs.putUShort("led_cnt", state.ledCount);
     _prefs.putShort("offset", state.zeroAngleOffset);
+    _prefs.putBool("rev_dir", state.reverseDirection);
     _prefs.putBool("auto_sun", state.autoSunset);
     _prefs.putBool("auto_off", state.autoOff);
     _prefs.putUChar("off_h", state.autoOffHour);
@@ -111,6 +114,7 @@ void SettingsManager::resetToDefaults(LedEngine& leds, AstronomyEngine& astro) {
     leds.setManualPhase(180.0);
     leds.setLedCount(248);
     leds.setZeroAngleOffset(0);
+    leds.setReverseDirection(false);
     leds.setAutoSunset(true);
     leds.setAutoOff(true);
     leds.setAutoOffTime(1, 0);

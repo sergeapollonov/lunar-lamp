@@ -1613,6 +1613,24 @@
           </div>
         </div>
 
+        <div class="schedule-row">
+          <div class="schedule-info">
+            <div class="schedule-title-row">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" style="color: #818CF8;">
+                <polyline points="17 1 21 5 17 9"/>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 23 3 19 7 15"/>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+              </svg>
+              <span class="schedule-label">Реверс направления (против часовой)</span>
+            </div>
+            <span class="schedule-subtext">Зеркально меняет лево и право без переклейки ленты</span>
+          </div>
+          <div id="reverseDirToggle" class="mini-toggle" role="switch" aria-checked="false">
+            <div class="mini-toggle-thumb"></div>
+          </div>
+        </div>
+
         <a href="/update" class="artisan-ota-btn">
           <svg class="icon icon-sm" viewBox="0 0 24 24">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -1632,7 +1650,7 @@
 
         <div class="artisan-version-info">
           <span>Версия прошивки:</span>
-          <span class="version-tag">v1.6.0 • Cinema Modes (OTA)</span>
+          <span class="version-tag">v1.6.1 • Reverse & FX (OTA)</span>
         </div>
       </div>
     </details>
@@ -1649,6 +1667,7 @@
       manualAngle: 180,
       ledCount: 248,
       offsetAngle: 0,
+      reverseDirection: false,
       autoSunset: true,
       autoOff: true,
       autoOffHour: 1,
@@ -1696,6 +1715,7 @@
     const ledCountVal = document.getElementById('ledCountVal');
     const offsetSlider = document.getElementById('offsetSlider');
     const offsetAngleVal = document.getElementById('offsetAngleVal');
+    const reverseDirToggle = document.getElementById('reverseDirToggle');
     const moonDial = document.getElementById('moonDial');
     const kelvinTicks = document.querySelectorAll('.tick-item');
     const autoSunsetToggle = document.getElementById('autoSunsetToggle');
@@ -1870,6 +1890,9 @@
       offsetSlider.value = state.offsetAngle;
       offsetAngleVal.textContent = state.offsetAngle + "°";
       updateSliderFill(offsetSlider);
+
+      reverseDirToggle.classList.toggle('active', !!state.reverseDirection);
+      reverseDirToggle.setAttribute('aria-checked', !!state.reverseDirection);
 
       // Automation & Schedule UI
       autoSunsetToggle.classList.toggle('active', !!state.autoSunset);
@@ -2075,6 +2098,13 @@
       offsetAngleVal.textContent = state.offsetAngle + "°";
       updateSliderFill(offsetSlider);
       sendCmd({ cmd: "setOffsetAngle", offset: state.offsetAngle });
+    });
+
+    reverseDirToggle.addEventListener('click', () => {
+      haptic(10);
+      state.reverseDirection = !state.reverseDirection;
+      renderUI();
+      sendCmd({ cmd: "setReverseDirection", reversed: state.reverseDirection });
     });
 
     // Schedule & Automation Listeners
