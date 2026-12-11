@@ -12,9 +12,13 @@ enum LampMode {
     LAMP_MODE_LIVE_ASTRONOMY = 0, // Автоматическая фаза Луны и суточный цикл
     LAMP_MODE_MANUAL_PHASE   = 1, // Ручной выбор фазы и угла
     LAMP_MODE_BREATHE        = 2, // Лунное дыхание (плавная пульсация)
-    LAMP_MODE_ECLIPSE        = 3, // Солнечное затмение (огненная корона)
-    LAMP_MODE_AURORA         = 4, // Северное сияние (интерференционные волны)
-    LAMP_MODE_SOLID          = 5  // Сплошной ночник
+    LAMP_MODE_ECLIPSE        = 3, // Лунное затмение (кровавая Луна и корона)
+    LAMP_MODE_AURORA         = 4, // Северное сияние (полярные занавеси)
+    LAMP_MODE_SOLID          = 5, // Сплошной ночник
+    LAMP_MODE_ORBIT          = 6, // Орбита (скользящий лунный луч со шлейфом)
+    LAMP_MODE_NEBULA         = 7, // Космическая туманность (индиго, пурпур, бирюза)
+    LAMP_MODE_HEARTH         = 8, // Тёплый очаг (живой янтарно-медовый свет)
+    LAMP_MODE_HORIZON        = 9  // Горизонт (закатный градиент зенит-надир)
 };
 
 struct LampState {
@@ -25,6 +29,7 @@ struct LampState {
     double manualPhaseAngle;    // Ручной угол фазы (0..360°)
     uint16_t ledCount;          // Фактическое количество светодиодов в лампе
     int16_t zeroAngleOffset;    // Смещение нулевого диода (0..360°)
+    bool reverseDirection;      // Реверс направления ленты (против часовой стрелки)
     bool autoSunset;            // Автоматическое включение на закате
     bool autoOff;               // Автоматическое отключение по ночному таймеру
     uint8_t autoOffHour;        // Час отключения (0..23, по умолчанию 1)
@@ -35,7 +40,7 @@ class LedEngine {
 public:
     LedEngine();
 
-    void begin(uint16_t ledCount = 252);
+    void begin(uint16_t ledCount = 248);
     void update(const MoonTelemetry& moon, const SunTelemetry& sun);
 
     // Управление состоянием
@@ -46,6 +51,7 @@ public:
     void setManualPhase(double phaseAngleDeg);
     void setLedCount(uint16_t count);
     void setZeroAngleOffset(int16_t offsetDeg);
+    void setReverseDirection(bool reversed);
     void setAutoSunset(bool enabled);
     void setAutoOff(bool enabled);
     void setAutoOffTime(uint8_t hour, uint8_t minute);
@@ -61,6 +67,10 @@ private:
     void renderEclipse();
     void renderAurora();
     void renderSolid(CRGB color);
+    void renderOrbit(CRGB baseColor);
+    void renderNebula();
+    void renderHearth();
+    void renderHorizon();
 
     CRGB kelvinToRGB(uint16_t kelvin);
     double getLedAngleDeg(int index);

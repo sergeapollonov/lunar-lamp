@@ -1361,7 +1361,7 @@
           </div>
           <div class="effect-text-box">
             <span class="effect-name">Затмение</span>
-            <span class="effect-desc">Огненная солнечная корона и протуберанцы</span>
+            <span class="effect-desc">Кровавая Луна и скользящая тень</span>
           </div>
         </div>
 
@@ -1387,7 +1387,63 @@
           </div>
           <div class="effect-text-box">
             <span class="effect-name">Ночник</span>
-            <span class="effect-desc">2200K ровный свечной свет для сна</span>
+            <span class="effect-desc">Ровный свет выбранного оттенка</span>
+          </div>
+        </div>
+
+        <div class="effect-card" data-eff="6">
+          <div class="effect-icon-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" stroke-dasharray="14 8"/>
+              <circle cx="19" cy="8" r="2.2" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <div class="effect-text-box">
+            <span class="effect-name">Орбита</span>
+            <span class="effect-desc">Лунный луч со шлейфом по кольцу</span>
+          </div>
+        </div>
+
+        <div class="effect-card" data-eff="7">
+          <div class="effect-icon-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <path d="M12 3a9 9 0 1 0 9 9"/>
+              <path d="M12 7a5 5 0 1 0 5 5"/>
+              <circle cx="18" cy="6" r="1.5" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <div class="effect-text-box">
+            <span class="effect-name">Туманность</span>
+            <span class="effect-desc">Глубокий космос индиго и пурпур</span>
+          </div>
+        </div>
+
+        <div class="effect-card" data-eff="8">
+          <div class="effect-icon-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <path d="M12 2c.5 3-2 5.5-2 8.5a4 4 0 0 0 8 0c0-2.5-1.5-4.5-3-6"/>
+              <path d="M8.5 14.5A3.5 3.5 0 0 0 12 18a3.5 3.5 0 0 0 3.5-3.5"/>
+            </svg>
+          </div>
+          <div class="effect-text-box">
+            <span class="effect-name">Тёплый очаг</span>
+            <span class="effect-desc">Уютный янтарный отсвет камина</span>
+          </div>
+        </div>
+
+        <div class="effect-card" data-eff="9">
+          <div class="effect-icon-box">
+            <svg class="icon icon-lg" viewBox="0 0 24 24">
+              <path d="M17 18a5 5 0 0 0-10 0"/>
+              <line x1="2" y1="18" x2="22" y2="18"/>
+              <line x1="12" y1="9" x2="12" y2="3"/>
+              <line x1="4.2" y1="10.2" x2="6.3" y2="12.3"/>
+              <line x1="19.8" y1="10.2" x2="17.7" y2="12.3"/>
+            </svg>
+          </div>
+          <div class="effect-text-box">
+            <span class="effect-name">Горизонт</span>
+            <span class="effect-desc">Закатное золото и сумерки</span>
           </div>
         </div>
       </div>
@@ -1540,10 +1596,10 @@
         <div class="control-block">
           <div class="control-header">
             <span class="control-title">Количество диодов FCOB</span>
-            <span id="ledCountVal" class="control-value">252 шт</span>
+            <span id="ledCountVal" class="control-value">248 шт</span>
           </div>
           <div class="slider-wrap">
-            <input id="ledCountSlider" class="artisan-slider" type="range" min="20" max="300" value="252">
+            <input id="ledCountSlider" class="artisan-slider" type="range" min="20" max="300" value="248">
           </div>
         </div>
 
@@ -1554,6 +1610,24 @@
           </div>
           <div class="slider-wrap">
             <input id="offsetSlider" class="artisan-slider" type="range" min="0" max="359" value="0">
+          </div>
+        </div>
+
+        <div class="schedule-row">
+          <div class="schedule-info">
+            <div class="schedule-title-row">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" style="color: #818CF8;">
+                <polyline points="17 1 21 5 17 9"/>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 23 3 19 7 15"/>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+              </svg>
+              <span class="schedule-label">Реверс направления (против часовой)</span>
+            </div>
+            <span class="schedule-subtext">Зеркально меняет лево и право без переклейки ленты</span>
+          </div>
+          <div id="reverseDirToggle" class="mini-toggle" role="switch" aria-checked="false">
+            <div class="mini-toggle-thumb"></div>
           </div>
         </div>
 
@@ -1576,7 +1650,7 @@
 
         <div class="artisan-version-info">
           <span>Версия прошивки:</span>
-          <span class="version-tag">v1.5.0 • Stage 5 (OTA)</span>
+          <span class="version-tag">v1.6.1 • Reverse & FX (OTA)</span>
         </div>
       </div>
     </details>
@@ -1589,10 +1663,11 @@
       power: true,
       brightness: 180,
       kelvin: 4000,
-      mode: 0, // 0=live, 1=manual, 2..5=effects
+      mode: 0, // 0=live, 1=manual, 2..9=effects
       manualAngle: 180,
-      ledCount: 252,
+      ledCount: 248,
       offsetAngle: 0,
+      reverseDirection: false,
       autoSunset: true,
       autoOff: true,
       autoOffHour: 1,
@@ -1640,6 +1715,7 @@
     const ledCountVal = document.getElementById('ledCountVal');
     const offsetSlider = document.getElementById('offsetSlider');
     const offsetAngleVal = document.getElementById('offsetAngleVal');
+    const reverseDirToggle = document.getElementById('reverseDirToggle');
     const moonDial = document.getElementById('moonDial');
     const kelvinTicks = document.querySelectorAll('.tick-item');
     const autoSunsetToggle = document.getElementById('autoSunsetToggle');
@@ -1814,6 +1890,9 @@
       offsetSlider.value = state.offsetAngle;
       offsetAngleVal.textContent = state.offsetAngle + "°";
       updateSliderFill(offsetSlider);
+
+      reverseDirToggle.classList.toggle('active', !!state.reverseDirection);
+      reverseDirToggle.setAttribute('aria-checked', !!state.reverseDirection);
 
       // Automation & Schedule UI
       autoSunsetToggle.classList.toggle('active', !!state.autoSunset);
@@ -2019,6 +2098,13 @@
       offsetAngleVal.textContent = state.offsetAngle + "°";
       updateSliderFill(offsetSlider);
       sendCmd({ cmd: "setOffsetAngle", offset: state.offsetAngle });
+    });
+
+    reverseDirToggle.addEventListener('click', () => {
+      haptic(10);
+      state.reverseDirection = !state.reverseDirection;
+      renderUI();
+      sendCmd({ cmd: "setReverseDirection", reversed: state.reverseDirection });
     });
 
     // Schedule & Automation Listeners

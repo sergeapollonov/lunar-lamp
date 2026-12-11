@@ -110,13 +110,13 @@ void setup() {
     Serial.println("\n");
     Serial.println("==========================================================");
     Serial.println("       🌕 LUNAR LAMP — SMART WALL ILLUMINATION 🌕         ");
-    Serial.println("           Stage 5: Web OTA & Hardware Assembly (v1.5.0)           ");
+    Serial.println("         Stage 6: Cinema Modes & Calibration (v1.6.1)     ");
     Serial.println("==========================================================");
 
     // Загрузка настроек из энергонезависимой памяти (NVS)
     settingsManager.begin(ledEngine, astro);
 
-    // Инициализация светодиодного движка (по умолчанию 252 диода FCOB, старт на 12 часов)
+    // Инициализация светодиодного движка (по умолчанию 248 диодов FCOB, старт на 12 часов)
     ledEngine.begin(ledEngine.getState().ledCount);
     Serial.printf("[OK] FastLED Engine initialized (%u LEDs, Power Cap: 5V 2500mA).\n",
                   ledEngine.getState().ledCount);
@@ -126,6 +126,9 @@ void setup() {
         Serial.print("Connecting to Wi-Fi: ");
         Serial.println(WIFI_SSID);
         WiFi.mode(WIFI_STA);
+        WiFi.setSleep(false);         // Стабильный отклик mDNS (moon.local) и WebSocket без сна модема
+        WiFi.setAutoReconnect(true);  // Авто-переподключение при обрывах связи с роутером
+        WiFi.setHostname("moon");
         WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
         int attempts = 0;
@@ -146,6 +149,8 @@ void setup() {
 
             // Запуск mDNS (доступно по адресу http://moon.local)
             if (MDNS.begin("moon")) {
+                MDNS.addService("http", "tcp", 80);
+                MDNS.addService("ws", "tcp", 81);
                 Serial.println("[OK] mDNS responder started: http://moon.local");
             }
 

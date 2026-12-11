@@ -1,6 +1,6 @@
 # 🌕 Lunar Lamp — Hardware Architecture & Assembly Manual (Stage 5)
 
-Comprehensive electrical, mechanical, and assembly specifications for the **Lunar Lamp V2** (50 cm diameter 3D-printed wall lamp with 252 FCOB addressable LEDs).
+Comprehensive electrical, mechanical, and assembly specifications for the **Lunar Lamp V2** (50 cm diameter 3D-printed wall lamp with 248 FCOB addressable LEDs).
 
 ---
 
@@ -77,19 +77,19 @@ Comprehensive electrical, mechanical, and assembly specifications for the **Luna
 
 The mathematical engine in `LedEngine` calculates terminator angles relative to a clock face:
 
-* **Outer Circumference:** $L = 1.57\text{ m}$ (exact circumference for $D = 50\text{ cm}$: $50 \times \pi \approx 157.08\text{ cm}$).
-* **Total LEDs:** $1.57\text{ m} \times 160\text{ LED/m} = 251.2\text{ LEDs} \implies \mathbf{252\text{ LEDs}}$.
-* **Angular Resolution:** $360^\circ / 252 \approx \mathbf{1.43^\circ\text{ per diode}}$.
+* **Outer Circumference:** $L \approx 1.55\text{ m}$ (inner LED channel circumference inside 50 cm lamp rim).
+* **Total LEDs:** **248 LEDs** (160 LED/m FCOB strip, clean quadrant divisibility: $248 / 4 = 62$ LEDs per quadrant).
+* **Angular Resolution:** $360^\circ / 248 \approx \mathbf{1.45^\circ\text{ per diode}}$.
 
 ### Mounting Instructions:
 1. **Zenith Point (12:00):** Glue the start of the strip (LED `#0`, with the `DIN` arrow pointing forward) at the **top dead center (12 o'clock)** of the lamp disc.
 2. **Clockwise Direction:** Run the strip **clockwise** around the perimeter:
-   * **LEDs 0 → 63:** Right quadrant (12:00 to 3:00 — Waxing Crescent / First Quarter illumination).
-   * **LEDs 63 → 126:** Lower right quadrant (3:00 to 6:00 — Waxing Gibbous).
-   * **LED #126:** Bottom dead center (**6 o'clock**).
-   * **LEDs 126 → 189:** Lower left quadrant (6:00 to 9:00 — Waning Gibbous).
-   * **LEDs 189 → 251:** Upper left quadrant (9:00 to 12:00 — Waning Crescent).
-   * **LED #251:** Meets LED `#0` at **12 o'clock**.
+   * **LEDs 0 → 62:** Right quadrant (12:00 to 3:00 — Waxing Crescent / First Quarter illumination).
+   * **LEDs 62 → 124:** Lower right quadrant (3:00 to 6:00 — Waxing Gibbous).
+   * **LED #124:** Bottom dead center (**6 o'clock**).
+   * **LEDs 124 → 186:** Lower left quadrant (6:00 to 9:00 — Waning Gibbous).
+   * **LEDs 186 → 247:** Upper left quadrant (9:00 to 12:00 — Waning Crescent).
+   * **LED #247:** Meets LED `#0` at **12 o'clock**.
 3. **Dual-Ended Power Injection:** Solder both the start (`+5V`, `GND`) and end (`+5V`, `GND`) of the strip to the main power bus. This prevents resistance voltage drop across the 1.57m strip, ensuring uniform white brightness around the entire 360° circle.
 4. **Software Fine-Tuning:** If the strip is glued slightly offset by a few degrees, use the **«Калибровка верхней точки (12 часов)»** slider in the Web UI to software-rotate the zero point without peeling the strip.
 
@@ -105,7 +105,7 @@ The mathematical engine in `LedEngine` calculates terminator angles relative to 
    * FastLED dynamically computes total current consumption in real time and scales down brightness if total power demands exceed **2500 mA (12.5 W)**.
 2. **Power Budget Allocation:**
    * **ESP32 Active Wi-Fi & CPU:** $\sim 150 - 200\text{ mA}$.
-   * **252 FCOB LEDs:** Up to $2300\text{ mA}$.
+   * **248 FCOB LEDs:** Up to $2300\text{ mA}$.
    * **Total Max Draw:** $\le 2500\text{ mA}$, leaving a safe $500\text{ mA}$ headroom on the 5V 3.0A USB-C power supply.
 3. **Logic Levels:**
    * ESP32 GPIO operates at 3.3V logic. FCOB WS2811/WS2812 ICs running at 5V reliably detect 3.3V high logic levels directly without any level shifter or resistor when wire lengths are under 20 cm (GPIO 18 -> DIN directly).
